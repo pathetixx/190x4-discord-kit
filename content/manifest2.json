@@ -7,9 +7,9 @@
       "name": "190x4",
       "title": "190x4",
       "file": "190x4.theme.css",
-      "version": "4.6.2",
-      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.2/190x4.theme.css",
-      "sha256": "1d5ccd1714fb483c8121aff014e906d417ae0d82732a7dc5918df4ef7ff169cd",
+      "version": "4.6.3",
+      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.3/190x4.theme.css",
+      "sha256": "d3d281eb132733355a36ce25d0cbd9a842c0b83fad80798d28006a1f9c157939",
       "size": 196980
     },
     {
@@ -18,10 +18,10 @@
       "name": "190x4 Eclipse",
       "title": "Затмение",
       "file": "190x4-Eclipse.theme.css",
-      "version": "1.2.2",
-      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.2/190x4-Eclipse.theme.css",
-      "sha256": "c966b0777c8c760150e2d9dcac1abe8ee7bd33ea73b3b63e88f2b9b786a6e76a",
-      "size": 910173
+      "version": "1.2.3",
+      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.3/190x4-Eclipse.theme.css",
+      "sha256": "32329f14d8e6d6e05d7e2c620df8d0c6c91967a92e9fbb6c7daa880b90e6b5e8",
+      "size": 910422
     },
     {
       "id": "plugin-companion",
@@ -29,7 +29,7 @@
       "name": "190x4Companion",
       "file": "190x4Companion.plugin.js",
       "version": "2.9.0",
-      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.2/190x4Companion.plugin.js",
+      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.3/190x4Companion.plugin.js",
       "sha256": "48a3649bc89b5c0399d9bf3963b18568938da54245d098d7e2cdb8fa33d40e6b",
       "size": 56057
     },
@@ -48,10 +48,10 @@
       "kind": "plugin",
       "name": "ShowPing",
       "file": "ShowPing.plugin.js",
-      "version": "2.6.13-190x4.2",
+      "version": "2.6.15+190x4",
       "url": "https://raw.githubusercontent.com/pathetixx/190x4-discord-kit/main/vendor/ShowPing/ShowPing.plugin.js",
-      "sha256": "99bb582d32607cc1fd3903e809bf86e231e7d3edf0ce8d8a75f28e5b1bbd529f",
-      "size": 9527
+      "sha256": "abf5b801802c5246b18ae6ffc5d51b30fd9758af4bb77404d6cd1b8ff627e21d",
+      "size": 9888
     }
   ]
 }

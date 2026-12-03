@@ -1,20 +1,21 @@
 /**
  * @name ShowPing
  * @description Displays your live ping
- * @version 2.6.13
+ * @version 2.6.15+190x4
  * @author nicola02nb
  * @invite hFuY8DfDGK
  * @authorLink https://github.com/nicola02nb
  * @source https://github.com/nicola02nb/BetterDiscord-Stuff/tree/main/Plugins/ShowPing
 */
 /*
- * Modified by 190x4 (pathetixx), 2026-10: Discord minifies CSS-module export
- * keys, so class modules are looked up by class values (byClassNames/getClasses)
- * instead of Filters.byKeys. Original: nicola02nb/BetterDiscord-Stuff, GPL-3.0.
- * This modified version is distributed under the same license (see LICENSE).
+ * Modified by 190x4 (pathetixx): Discord's larger-target voice panel experiment
+ * leaves the status slot empty and moves the status text into the channel link,
+ * so the ping is mounted into that empty slot. Original: nicola02nb/BetterDiscord-Stuff,
+ * GPL-3.0. This modified version is distributed under the same license (see LICENSE).
  */
 const config = {
     changelog: [
+        { title: "Bug Fixes", type: "fixed", items: ["Fixed a crash that prevented ping from appearing.", "Fixed ping updates leaving extra listeners running.", "Fixed an error caused by missing Discord text styles."] },
         //{ title: "New Features", type: "added", items: [""] },
         //{ title: "Bug Fix", type: "fixed", items: [""] },
         //{ title: "Improvements", type: "improved", items: [""] },
@@ -34,53 +35,18 @@ function getSetting(key) {
     return config.settings.reduce((found, setting) => found ? found : (setting.id === key ? setting : setting.settings?.find(s => s.id === key)), undefined)
 }
 
-const { Webpack, React, Data, DOM, Patcher, UI } = BdApi;
-const { Filters } = Webpack;
-
-// Discord minifies CSS-module export keys (ei:"labelWrapper__06d62"), so modules are
-// looked up by class values and remapped back to readable names.
-function byClassNames(...names) {
-    return m => {
-        if (!m || typeof m !== "object") return false;
-        const tokens = new Set();
-        for (const v of Object.values(m)) {
-            if (typeof v === "string") v.split(" ").forEach(c => tokens.add(c.replace(/_+[0-9a-z]{5,6}$/i, "")));
-        }
-        return names.every(n => tokens.has(n));
-    };
-}
-function getClasses(...names) {
-    const mod = Webpack.getModule(byClassNames(...names));
-    if (!mod) return null;
-    const out = {};
-    for (const v of Object.values(mod)) {
-        if (typeof v !== "string") continue;
-        const name = v.split(" ")[0].replace(/_+[0-9a-z]{5,6}$/i, "");
-        if (!(name in out)) out[name] = v;
-    }
-    return out;
-}
-
-const DiscordModules = Webpack.getModule(Filters.byKeys("subscribe", "dispatch"), { searchExports: true });
-const RTCConnectionStore = Webpack.getModule(Filters.byStoreName("RTCConnectionStore"));
-const textMdMedium = Webpack.getModule(m => m?.["text-md/medium"] && !m.avatar && !m.active && !m.h1);
-const ConnectionStatus = Webpack.getModule(Filters.bySource("hasVideo", "hasConnectedChannel", "textVariant"));
-
-const wrappedTypes = new WeakMap();
-
-function PingElement() {
-    const [ping, setPing] = React.useState(() => RTCConnectionStore?.getLastPing());
-    React.useEffect(() => {
-        const update = () => setPing(RTCConnectionStore?.getLastPing());
-        DiscordModules?.subscribe("RTC_CONNECTION_PING", update);
-        return () => DiscordModules?.unsubscribe("RTC_CONNECTION_PING", update);
-    }, []);
-    return React.createElement("div", {
-        className: `${textMdMedium?.["text-md/medium"] ?? ""} pingDisplay`,
-        children: " " + (ping !== undefined && ping !== null ? `${Math.round(ping)} ms` : "N/A")
-    });
-}
-
+const { Webpack, React, ReactDOM, Data, DOM, Patcher, UI, Utils } = BdApi;
+const { Filters, Stores } = Webpack;
+const { RTCConnectionStore } = Stores;
+const [DiscordModules, { labelWrapper, rtcConnectionStatusConnected }, { voiceButtonsContainer }, textStyles, ConnectionStatus, labelClasses] =
+    Webpack.getBulk(
+        { filter: Filters.byKeys("subscribe", "dispatch"), searchExports: true },
+        { filter: Filters.byKeys("labelWrapper", "rtcConnectionStatusConnected") },
+        { filter: Filters.byKeys("voiceButtonsContainer") },
+        { filter: m => typeof m?.["text-md/medium"] === "string" || typeof m?.["body-md/medium"] === "string", searchExports: true },
+        { filter: Filters.bySource("hasVideo", "hasConnectedChannel", "textVariant") },
+        { filter: Filters.byKeys("hovered", "default"), searchExports: true }
+    );
 module.exports = class ShowPing {
     constructor(meta) {
         this.meta = meta;
@@ -95,6 +61,12 @@ module.exports = class ShowPing {
                 return true;
             }
         });
+
+        this.statusBar = null;
+        this.pingElement = null;
+        this.pingObserver = null;
+
+        this.pingListeners = new Set();
     }
 
     initSettings(settings = config.settings) {
@@ -133,74 +105,37 @@ module.exports = class ShowPing {
         }
     }
 
-    wrapLabelType(originalType) {
-        let wrapped = wrappedTypes.get(originalType);
-        if (!wrapped) {
-            // Классовый компонент нельзя вызвать как функцию: React падает на всё приложение.
-            const isClass = originalType.prototype?.isReactComponent || /^class\b/.test(Function.prototype.toString.call(originalType));
-            wrapped = (props) => {
-                if (isClass) return React.createElement(React.Fragment, null, React.createElement(originalType, props), React.createElement(PingElement));
-                const rendered = originalType(props);
-                if (rendered?.props) rendered.props.children = [rendered.props.children, React.createElement(PingElement)];
-                return rendered;
-            };
-            wrappedTypes.set(originalType, wrapped);
-        }
-        return wrapped;
-    }
-
     start() {
         this.initSettings();
         this.showChangelog();
 
-        const missing = [["Dispatcher", DiscordModules], ["RTCConnectionStore", RTCConnectionStore], ["ConnectionStatus", ConnectionStatus]]
-            .filter(([, m]) => !m).map(([n]) => n);
-        if (missing.length) {
-            UI.showToast(`${this.meta.name}: Discord modules not found (${missing.join(", ")})`, { type: "error" });
-            return;
-        }
+        DOM.addStyle(this.meta.name, `
+            .${rtcConnectionStatusConnected.split(" ")[0]} .${labelClasses.default} {display: flex !important; min-width: 0;}
+            .${voiceButtonsContainer} {margin-left: 2px !important;}
+            .${labelWrapper} > button {width: 100%; display: inline;}
+            .${labelClasses.default} > div, .${labelClasses.hovered} > div {text-overflow: ellipsis; overflow: hidden; min-width: 0;}
+            .pingDisplay {min-width: min-content; flex-shrink: 0;}`);
 
-        const status = getClasses("labelWrapper", "rtcConnectionStatusConnected");
-        const hoverRoll = getClasses("hoverRoll", "hovered", "default");
-        this.voiceButtons = getClasses("voiceButtonsContainer");
-
-        const css = [".pingDisplay {min-width: min-content;}"];
-        if (status && hoverRoll) css.push(`.${status.rtcConnectionStatusConnected.split(" ")[0]} .${hoverRoll["default"].split(" ")[0]} {display: flex !important;}`);
-        if (status) css.push(`.${status.labelWrapper} > button {width: 100%; display: inline;}`);
-        if (hoverRoll) css.push(`.${hoverRoll["default"].split(" ")[0]} > div, .${hoverRoll["hovered"].split(" ")[0]} > div {text-overflow: ellipsis; overflow: hidden;}`);
-        if (this.voiceButtons) css.push(`.${this.voiceButtons.voiceButtonsContainer} {margin-left: 2px !important;}`);
-        DOM.addStyle(this.meta.name, css.join("\n"));
-
-        const exportKey = Object.keys(ConnectionStatus).find(k => typeof ConnectionStatus[k] === "function" && ConnectionStatus[k].toString().includes("childrenAsSubtitle")) ?? "A";
-
-        Patcher.after(this.meta.name, ConnectionStatus, exportKey, (_, args, ret) => {
+        Patcher.after(this.meta.name, ConnectionStatus, "A", (_, args, ret) => {
             try {
-                const popout = ret?.props?.children?.[0]?.props?.children;
-                const renderFunc = popout?.props?.children;
-                if (typeof renderFunc !== "function") return ret;
-
-                popout.props.children = (e) => {
-                    const element = renderFunc(e);
-                    try {
-                        const wrapper = element?.props?.children?.[1];
-                        const wrapperChildren = wrapper?.props?.children;
-                        if (!Array.isArray(wrapperChildren)) return element;
-                        const label = wrapperChildren[0]?.props?.children;
-                        if (typeof label?.type === "function") {
-                            label.type = this.wrapLabelType(label.type);
-                        } else if (wrapperChildren[0] == null) {
-                            // Larger-target RTC panel experiment: Discord renders the status text elsewhere.
-                            wrapperChildren[0] = React.createElement(PingElement);
-                        }
-                    } catch (err) {
-                        console.error(`[${this.meta.name}] Error in inner patch`, err);
-                    }
-                    return element;
-                };
+                const parentLabel = Utils.findInTree(ret,
+                    m => typeof m?.props?.children?.[0]?.props?.children?.props?.children === "function",
+                    { walkable: ["props", "children"] });
+                if (!parentLabel) return ret;
+                const firstChild = parentLabel.props.children[0];
+                const tooltip = firstChild.props.children;
+                const renderLabel = tooltip.props.children;
+                const patchedTooltip = React.cloneElement(tooltip, {
+                    children: props => this.addPingToLabel(renderLabel(props))
+                });
+                const patchedChild = React.cloneElement(firstChild, {}, patchedTooltip);
+                const patchedLabel = React.cloneElement(parentLabel, {},
+                    [patchedChild, ...parentLabel.props.children.slice(1)]);
+                return this.replaceElement(ret, parentLabel, patchedLabel);
             } catch (err) {
                 console.error(`[${this.meta.name}] Error in patch ConnectionStatus`, err);
+                return ret;
             }
-            return ret;
         });
 
         if (this.settings.hideKrispButton) {
@@ -210,15 +145,80 @@ module.exports = class ShowPing {
 
     stop() {
         Patcher.unpatchAll(this.meta.name);
+        for (const listener of this.pingListeners) DiscordModules.unsubscribe("RTC_CONNECTION_PING", listener);
+        this.pingListeners.clear();
         this.displayKrispButton(true);
         DOM.removeStyle(this.meta.name);
     }
 
+    replaceElement(tree, target, replacement) {
+        if (tree === target) return replacement;
+        if (Array.isArray(tree)) {
+            const children = tree.map(child => this.replaceElement(child, target, replacement));
+            return children.some((child, i) => child !== tree[i]) ? children : tree;
+        }
+        if (!React.isValidElement(tree)) return tree;
+        const children = this.replaceElement(tree.props.children, target, replacement);
+        return children === tree.props.children ? tree : React.cloneElement(tree, {}, children);
+    }
+
+    addPingToLabel(element) {
+        const content = element?.props?.children?.[1];
+        const slots = content?.props?.children;
+        // Larger-target voice panel experiment: the first slot is empty and the
+        // status text lives inside the channel link, so the ping takes that slot.
+        if (Array.isArray(slots) && slots[0] == null) {
+            return this.replaceElement(element, content,
+                React.cloneElement(content, {}, React.createElement(this.PingElement), ...slots.slice(1)));
+        }
+        const label = slots?.[0];
+        const text = label?.props?.children;
+        if (!React.isValidElement(text)) return element;
+        // React renders Discord's original component; mount the ping in its
+        // existing status row after that component has created the native DOM.
+        const patchedLabel = React.cloneElement(label, {},
+            React.createElement(this.ConnectionLabel, { children: text }));
+        return this.replaceElement(element, label, patchedLabel);
+    }
+
+    ConnectionLabel = ({ children }) => {
+        const anchor = React.useRef(null);
+        const [target, setTarget] = React.useState(null);
+        React.useLayoutEffect(() => {
+            const status = anchor.current?.parentElement?.querySelector(`.${rtcConnectionStatusConnected.split(" ")[0]}`);
+            setTarget(status?.querySelector(`.${labelClasses.default}`) ?? null);
+        }, [children]);
+        return React.createElement(React.Fragment, null,
+            children,
+            React.createElement("span", { hidden: true, ref: anchor }),
+            target ? ReactDOM.createPortal(React.createElement(this.PingElement), target) : null);
+    };
+
+    PingElement = () => {
+        const [ping, setPing] = React.useState(() => RTCConnectionStore.getLastPing());
+        React.useEffect(() => {
+            const updatePing = () => setPing(RTCConnectionStore.getLastPing());
+            this.pingListeners.add(updatePing);
+            DiscordModules.subscribe("RTC_CONNECTION_PING", updatePing);
+            updatePing();
+            return () => {
+                if (this.pingListeners.delete(updatePing)) DiscordModules.unsubscribe("RTC_CONNECTION_PING", updatePing);
+            };
+        }, []);
+
+        const textClass = textStyles?.["text-md/medium"] ?? textStyles?.["body-md/medium"];
+        return React.createElement("div", {
+            className: [textClass, "pingDisplay"].filter(Boolean).join(" "),
+            style:{ paddingTop: 'var(--space-4)' },
+            children: "\u00A0" + (ping != null ? `${ping} ms` : "N/A")
+        });
+    };
+
     displayKrispButton(show) {
-        if (show || !this.voiceButtons) {
+        if (show) {
             DOM.removeStyle(this.meta.name + "-hidekrispStyle");
         } else {
-            DOM.addStyle(this.meta.name + "-hidekrispStyle", `.${this.voiceButtons.voiceButtonsContainer} > button[aria-label$="Krisp"] {display: none;}`);
+            DOM.addStyle(this.meta.name + "-hidekrispStyle", `.${voiceButtonsContainer} > button[aria-label$="Krisp"] {display: none;}`); // TODO: improve selector
         }
     }
 };
