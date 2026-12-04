@@ -6,10 +6,10 @@
       "kind": "theme",
       "name": "190x4",
       "file": "190x4.theme.css",
-      "version": "4.6.3",
-      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.3/190x4.theme.css",
-      "sha256": "d3d281eb132733355a36ce25d0cbd9a842c0b83fad80798d28006a1f9c157939",
-      "size": 196980
+      "version": "4.6.5",
+      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.5/190x4.theme.css",
+      "sha256": "3507b6ee37a7176d350eb7fb4c0c898e7912a54126db13955a75676f517ecfbc",
+      "size": 197092
     },
     {
       "id": "plugin-companion",
@@ -17,7 +17,7 @@
       "name": "190x4Companion",
       "file": "190x4Companion.plugin.js",
       "version": "2.9.0",
-      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.3/190x4Companion.plugin.js",
+      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.5/190x4Companion.plugin.js",
       "sha256": "48a3649bc89b5c0399d9bf3963b18568938da54245d098d7e2cdb8fa33d40e6b",
       "size": 56057
     },
