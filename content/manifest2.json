@@ -7,9 +7,9 @@
       "name": "190x4",
       "title": "190x4",
       "file": "190x4.theme.css",
-      "version": "4.6.5",
-      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.5/190x4.theme.css",
-      "sha256": "3507b6ee37a7176d350eb7fb4c0c898e7912a54126db13955a75676f517ecfbc",
+      "version": "4.6.6",
+      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.6/190x4.theme.css",
+      "sha256": "d86490ae418c543d4cb41d2c00aa968d44bff1fc487c71d36201a98ed8db2302",
       "size": 197092
     },
     {
@@ -18,10 +18,10 @@
       "name": "190x4 Eclipse",
       "title": "Затмение",
       "file": "190x4-Eclipse.theme.css",
-      "version": "1.2.5",
-      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.5/190x4-Eclipse.theme.css",
-      "sha256": "c21f1e9a0720366e49eeae74008280c896b56113333320a426290278d560294c",
-      "size": 917427
+      "version": "1.2.6",
+      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.6/190x4-Eclipse.theme.css",
+      "sha256": "b54e595bc14b6b85797c48a21690a919862623d1b4be860dd8fd523b9aead124",
+      "size": 919840
     },
     {
       "id": "plugin-companion",
@@ -29,7 +29,7 @@
       "name": "190x4Companion",
       "file": "190x4Companion.plugin.js",
       "version": "2.9.0",
-      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.5/190x4Companion.plugin.js",
+      "url": "https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.6/190x4Companion.plugin.js",
       "sha256": "48a3649bc89b5c0399d9bf3963b18568938da54245d098d7e2cdb8fa33d40e6b",
       "size": 56057
     },
@@ -38,10 +38,10 @@
       "kind": "plugin",
       "name": "RegionSwitcher",
       "file": "RegionSwitcher.plugin.js",
-      "version": "4.2.1",
-      "url": "https://raw.githubusercontent.com/pathetixx/190x4-regionswitcher/687ceb16e7c1de209134a3d3a77c4d7cd977209d/RegionSwitcher.plugin.js",
-      "sha256": "d8bdee623a46d87cd590fc34db3867a5e6d6a969432e87712bfbc4d76fc1cfcf",
-      "size": 43766
+      "version": "4.2.2",
+      "url": "https://raw.githubusercontent.com/pathetixx/190x4-regionswitcher/6b45ddc416dd6822c0b439da179dc37fb9ad2ccc/RegionSwitcher.plugin.js",
+      "sha256": "0755d06544ba6c379c3f21ca51497d883c0cfb84be1f1a46a91917006e8b5d4f",
+      "size": 41837
     },
     {
       "id": "plugin-showping",

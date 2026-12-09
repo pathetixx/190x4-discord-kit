@@ -9,14 +9,14 @@ import hashlib, json, pathlib, urllib.request
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 ITEMS = [
-    dict(id="theme-190x4", kind="theme", name="190x4", title="190x4", file="190x4.theme.css", version="4.6.5",
-         url="https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.5/190x4.theme.css"),
-    dict(id="theme-eclipse", kind="theme", name="190x4 Eclipse", title="Затмение", file="190x4-Eclipse.theme.css", version="1.2.5",
-         url="https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.5/190x4-Eclipse.theme.css"),
+    dict(id="theme-190x4", kind="theme", name="190x4", title="190x4", file="190x4.theme.css", version="4.6.6",
+         url="https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.6/190x4.theme.css"),
+    dict(id="theme-eclipse", kind="theme", name="190x4 Eclipse", title="Затмение", file="190x4-Eclipse.theme.css", version="1.2.6",
+         url="https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.6/190x4-Eclipse.theme.css"),
     dict(id="plugin-companion", kind="plugin", name="190x4Companion", file="190x4Companion.plugin.js", version="2.9.0",
-         url="https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.5/190x4Companion.plugin.js"),
-    dict(id="plugin-regionswitcher", kind="plugin", name="RegionSwitcher", file="RegionSwitcher.plugin.js", version="4.2.1",
-         url="https://raw.githubusercontent.com/pathetixx/190x4-regionswitcher/687ceb16e7c1de209134a3d3a77c4d7cd977209d/RegionSwitcher.plugin.js"),
+         url="https://github.com/pathetixx/190x4-bd-theme/releases/download/theme-v4.6.6/190x4Companion.plugin.js"),
+    dict(id="plugin-regionswitcher", kind="plugin", name="RegionSwitcher", file="RegionSwitcher.plugin.js", version="4.2.2",
+         url="https://raw.githubusercontent.com/pathetixx/190x4-regionswitcher/6b45ddc416dd6822c0b439da179dc37fb9ad2ccc/RegionSwitcher.plugin.js"),
     dict(id="plugin-showping", kind="plugin", name="ShowPing", file="ShowPing.plugin.js", version="2.6.15+190x4",
          url="https://raw.githubusercontent.com/pathetixx/190x4-discord-kit/main/vendor/ShowPing/ShowPing.plugin.js"),
 ]
